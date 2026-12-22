@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 // Plain <a> for the in-hero links (not next/link): this is a client component,
 // and next/link inside it trips a Turbopack RSC-manifest bug in Next 16.2.9
 // ("Could not find module .../link.js# in the React Client Manifest"). The
@@ -22,6 +22,9 @@ import { useAuth } from "../lib/AuthProvider";
 import UserMenu from "../AuthBar";
 import Logo from "./Logo";
 import ZipAnalysisPanel from "./ZipAnalysisPanel";
+import CompareTray from "./CompareTray";
+import CompareView from "./CompareView";
+import { useCompare } from "../lib/useCompare";
 
 /**
  * GlobeLandingHero — the landing hero merged with the scroll-driven globe.
@@ -496,6 +499,10 @@ export default function GlobeLandingHero() {
   const [card, setCard] = useState<Hover>(null);
   const [analysis, setAnalysis] = useState<{ zip: string; place?: string } | null>(null);
   const [ready, setReady] = useState(false);
+  // ZIPs picked for side-by-side comparison, and whether that view is open.
+  const compareZips = useCompare();
+  const [compareOpen, setCompareOpen] = useState(false);
+  const closeCompare = useCallback(() => setCompareOpen(false), []);
 
   // Deep link: /?zip=48430 opens that ZIP's analysis (also where sign-in returns).
   useEffect(() => {
@@ -1996,6 +2003,19 @@ export default function GlobeLandingHero() {
           place={analysis.place}
           onSelectZip={(zip) => setAnalysis({ zip })}
           onClose={() => setAnalysis(null)}
+        />
+      )}
+
+      {/* Compare is a signed-in feature, like the analysis it's built from. */}
+      {user && !compareOpen && <CompareTray zips={compareZips} onOpen={() => setCompareOpen(true)} />}
+      {user && compareOpen && compareZips.length > 0 && (
+        <CompareView
+          zips={compareZips}
+          onSelectZip={(zip) => {
+            setCompareOpen(false);
+            setAnalysis({ zip });
+          }}
+          onClose={closeCompare}
         />
       )}
     </div>

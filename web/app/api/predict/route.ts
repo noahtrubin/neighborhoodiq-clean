@@ -3,11 +3,18 @@
 //
 //   GET /api/predict?zip=66607      -> { data, metroPeers }
 //   GET /api/predict?zips=11216,02127 -> { results }   (for resolving favorites)
+//   GET /api/predict?zips=11216,02127&series=1
+//                                     -> { results, series } (for the compare view;
+//                                        series only for the first SERIES_MAX ZIPs)
 //
 // (Today it reads precomputed scores; later this same endpoint can front a live
 // Python model on Cloud Run without the client changing.)
 
 import { getManyZips, getMetroPeers, getSeries, getZip } from "../../lib/scores";
+import type { SeriesBundle } from "../../lib/types";
+
+// Price histories are a few KB each; cap how many one batch request can pull.
+const SERIES_MAX = 5;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -19,7 +26,12 @@ export async function GET(request: Request) {
       .map((s) => s.trim())
       .filter((s) => /^\d{5}$/.test(s))
       .slice(0, 50);
-    return Response.json({ results: await getManyZips(list) });
+    const results = await getManyZips(list);
+    if (searchParams.get("series") !== "1") return Response.json({ results });
+
+    const series: Record<string, SeriesBundle | null> = {};
+    for (const d of results.slice(0, SERIES_MAX)) series[d.zip] = getSeries(d.zip, d.metro);
+    return Response.json({ results, series });
   }
 
   const zip = (searchParams.get("zip") || "").trim();
