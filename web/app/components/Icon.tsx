@@ -26,6 +26,8 @@ export type IconName =
   | "send"
   | "house"
   | "alert"
+  | "compare"
+  | "link"
   | "x";
 
 const PATHS: Record<Exclude<IconName, "star-filled" | "google">, string> = {
@@ -53,6 +55,8 @@ const PATHS: Record<Exclude<IconName, "star-filled" | "google">, string> = {
   send: "M22 2L11 13 M22 2l-7 20-4-9-9-4z",
   house: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10",
   alert: "M12 3l9 16H3z M12 10v4 M12 17.5v.5",
+  compare: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 3v18",
+  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   x: "M6 6l12 12 M18 6L6 18",
 };
 

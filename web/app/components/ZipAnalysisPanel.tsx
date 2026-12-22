@@ -20,6 +20,7 @@ import { useAuth } from "../lib/AuthProvider";
 import type { SeriesBundle, ZipData } from "../lib/types";
 import ChatPanel from "../ChatPanel";
 import FavoriteButton from "../FavoriteButton";
+import CompareButton from "../CompareButton";
 import SavedSection from "../SavedSection";
 import Icon, { type IconName } from "./Icon";
 import {
@@ -306,7 +307,10 @@ export default function ZipAnalysisPanel({
                   <div className="zap-score-side">
                     <span className="niq-badge" style={{ background: col.bg, color: col.text }}>{col.label}</span>
                     <div className="zap-score-line">Chance this ZIP&apos;s home value is higher in 2 years.</div>
-                    <FavoriteButton zip={zip} />
+                    <div className="zap-actions">
+                      <FavoriteButton zip={zip} />
+                      <CompareButton zip={zip} />
+                    </div>
                   </div>
                 </section>
                 {result.imputed && (
@@ -451,6 +455,9 @@ const ZAP_CSS = `
 .zap-score { display: flex; align-items: center; gap: 18px; padding: 18px; }
 .zap-score-side { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
 .zap-score-line { font-size: 12.5px; line-height: 1.5; color: var(--ink-muted); }
+.zap-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.zap-actions .niq-tab { padding: 6px 11px; font-size: 12px; }
+.zap-actions .niq-tab:disabled { opacity: 0.5; cursor: not-allowed; }
 .zap-imputed { font-size: 11.5px; font-style: italic; color: var(--ink-faint); margin-top: -4px; }
 
 .zap-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
