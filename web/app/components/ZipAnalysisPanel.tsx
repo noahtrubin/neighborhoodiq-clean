@@ -22,46 +22,20 @@ import ChatPanel from "../ChatPanel";
 import FavoriteButton from "../FavoriteButton";
 import SavedSection from "../SavedSection";
 import Icon, { type IconName } from "./Icon";
-
-type SignalColor = { stroke: string; text: string; bg: string; label: string };
-
-// Colors are CSS variables so they retune automatically between light/dark.
-// Tiering is by the calibrated % chance of rising (score = prob*100):
-//   >=85% likely to rise · 70-84% leans up · <70% elevated risk of stalling/falling.
-const STRONG: SignalColor = { stroke: "var(--strong)", text: "var(--strong-ink)", bg: "var(--strong-bg)", label: "LIKELY TO RISE" };
-const MODERATE: SignalColor = { stroke: "var(--moderate)", text: "var(--moderate-ink)", bg: "var(--moderate-bg)", label: "LEANS UP" };
-const MODEST: SignalColor = { stroke: "var(--weak)", text: "var(--weak-ink)", bg: "var(--weak-bg)", label: "ELEVATED RISK" };
-function getColor(d: ZipData): SignalColor {
-  return d.score >= 85 ? STRONG : d.score >= 70 ? MODERATE : MODEST;
-}
+import {
+  changeColor,
+  fiveYrChange,
+  fmtMoney,
+  fmtMonth,
+  fmtPct,
+  getColor,
+  type SignalColor,
+} from "../lib/zip-format";
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
-const fmtPct = (n: number | null) => (n == null ? "n/a" : `${n > 0 ? "+" : ""}${n}%`);
 const normMomentum = (n: number) => Math.round(clamp(((n + 10) / 35) * 100, 3, 100));
 const normAppr = (n: number) => Math.round(clamp((n / 200) * 100, 3, 100));
 const headroomOf = (pctile: number | null) => (pctile == null ? null : 100 - pctile);
-const fmtMoney = (n: number | null) =>
-  n == null ? "—" : n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2)}M` : `$${Math.round(n / 1000)}K`;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const fmtMonth = (ym: string | null) => {
-  if (!ym) return "";
-  const [y, m] = ym.split("-");
-  return `${MONTHS[+m - 1]} ${y}`;
-};
-const changeColor = (n: number | null) => (n == null ? "var(--ink)" : n >= 0 ? "var(--strong-ink)" : "var(--danger)");
-
-// The 5-year change, derived from the SAME annual series the chart plots so every
-// number in the panel is mutually consistent (the model's own appr5yr uses Jan
-// snapshots, which can differ slightly from the chart's endpoints). Falls back to
-// the model's appr5yr when the series is unavailable.
-function fiveYrChange(data: ZipData, series: SeriesBundle | null): number | null {
-  const zs = series?.zip;
-  if (zs && zs.length > 5) {
-    const a = zs[zs.length - 1], b = zs[zs.length - 6];
-    if (a != null && b != null && b > 0) return Math.round((a / b - 1) * 1000) / 10;
-  }
-  return data.appr5yr;
-}
 
 function ScoreGauge({ fill, big, sub, color, size = 132 }: { fill: number; big: string; sub: string; color: SignalColor; size?: number }) {
   const circ = 2 * Math.PI * 54;
